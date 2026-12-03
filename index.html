@@ -980,5 +980,63 @@ async function start(){
   start();
 })();
 </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+  // 1. ضع مفاتيح مشروعك التي نسختها هنا
+  const firebaseConfig = {
+    apiKey: "ضع_المفتاح_هنا",
+    authDomain: "cheese-store-d1eb5.firebaseapp.com",
+    projectId: "cheese-store-d1eb5",
+    storageBucket: "cheese-store-d1eb5.appspot.com",
+    messagingSenderId: "ضع_الرقم_هنا",
+    appId: "ضع_المعرف_هنا"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // 2. دالة تسجيل الدخول (اربطها بزر الدخول في موقعك)
+  window.loginWithGoogle = async function () {
+    try {
+      await signInWithPopup(auth, provider);
+      alert("تم تسجيل الدخول بنجاح!");
+    } catch (error) {
+      alert("خطأ: " + error.message);
+    }
+  };
+
+  // 3. دالة لحفظ أي بيانات في السحابة (استدعها كلما أضاف المستخدم شيئاً)
+  window.saveUserData = async function (data) {
+    const user = auth.currentUser;
+    if (!user) return; // لا يحفظ في السحابة إذا لم يسجل الدخول
+    await setDoc(doc(db, "users", user.uid), data, { merge: true });
+  };
+
+  // 4. يعمل تلقائياً عند فتح الموقع: يتأكد من الحساب ويجلب البيانات المحفوظة
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        const myData = snap.data();
+        console.log("البيانات المسترجعة من السحابة:", myData);
+        // هنا نضع كود تحديث الشاشة بالبيانات المسترجعة
+      }
+    }
+  });
+    const firebaseConfig = {
+  apiKey: "AIzaSyAdqfVMIDiWOc4VGX0eXXHBirgK0wplwIg",
+  authDomain: "cheese-store-d1eb5.firebaseapp.com",
+  projectId: "cheese-store-d1eb5",
+  storageBucket: "cheese-store-d1eb5.firebasestorage.app",
+  messagingSenderId: "392135664896",
+  appId: "1:392135664896:web:29f941902db110e069ffe5",
+  measurementId: "G-5R2FRYDNSL"
+};
+</script>
 
 </body></html>
