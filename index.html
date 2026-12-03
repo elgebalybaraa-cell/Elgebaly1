@@ -1,22 +1,18 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<!-- شاشة تسجيل الدخول التي تظهر أول ما تفتح الموقع -->
-<div id="loginOverlay" style="position: fixed; inset: 0; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; font-family: sans-serif; text-align: center; padding: 20px;">
-  <h2 style="margin-bottom: 10px;">مرحباً بك في Cheese Store</h2>
-  <p style="color: #94a3b8; margin-bottom: 25px;">سجّل الدخول بحساب Google لحفظ بياناتك ومزامنتها على أي جهاز</p>
-  <button onclick="loginWithGoogle()" style="background: #ffffff; color: #1e293b; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
-    <span>تسجيل الدخول بحساب Google</span>
-  </button>
-</div>
-  <title>مخزن الجبن</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مخزن الجبن</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap">
 <style>
-/* Layout: cold-room ledger. Tabs for stock, customers and the movement log; stock cards beside an order slip. */
 :root{
   --bg:#EDF0EC; --surface:#F9FAF7; --ink:#1B2724; --muted:#5C6B66; --line:#D3DAD5; --chip:#E1E7E2;
   --accent:#C98412; --accent-ink:#241700; --ok:#2B7A50; --warn:#B8650E; --bad:#B3372E;
   --font-display:"Reem Kufi","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;
   --font-body:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -24,13 +20,10 @@
     --accent:#E0A030; --accent-ink:#1F1400; --ok:#5DC38D; --warn:#E8963A; --bad:#F0786E; color-scheme:dark;
   }
 }
-:root[data-theme="dark"]{
-  --bg:#101614; --surface:#19211E; --ink:#E7EEEA; --muted:#93A39C; --line:#2B3732; --chip:#232E2A;
-  --accent:#E0A030; --accent-ink:#1F1400; --ok:#5DC38D; --warn:#E8963A; --bad:#F0786E; color-scheme:dark;
-}
 *{box-sizing:border-box}
+[hidden]:not([hidden="until-found" i]){display:none!important}
 body{
-  background:var(--bg); color:var(--ink); direction:rtl; font-family:var(--font-body); font-size:15px; line-height:1.6;
+  margin:0; background:var(--bg); color:var(--ink); direction:rtl; font-family:var(--font-body); font-size:15px; line-height:1.6;
   padding-block:20px 48px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
@@ -149,16 +142,28 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
 }
 @media (prefers-reduced-motion:no-preference){ .bar i{transition:width .3s} }
 </style>
+</head>
+<body>
 
-<div dir="rtl" lang="ar" class="wrap">
+<!-- شاشة تسجيل الدخول التي تظهر أول ما تفتح الموقع -->
+<div id="loginOverlay" style="position: fixed; inset: 0; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; font-family: var(--font-body); text-align: center; padding: 20px;">
+  <h2 style="margin-bottom: 10px;">مرحباً بك في مخزن الجبن</h2>
+  <p style="color: #94a3b8; margin-bottom: 25px;">سجّل الدخول بحساب Google لحفظ بياناتك ومزامنتها على أي جهاز</p>
+  <button id="googleLoginBtn" onclick="loginWithGoogle()" style="background: #ffffff; color: #1e293b; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+    <span>تسجيل الدخول بحساب Google</span>
+  </button>
+</div>
+
+<div class="wrap">
   <header class="top">
     <div>
       <h1>مخزن الجبن</h1>
-      <p class="sub">جرد الأصناف وحسابات العملاء</p>
+      <p class="sub">جرد الأصناف وحسابات العملاء <span id="userBadge" style="font-weight:600;"></span></p>
     </div>
     <div class="actions">
-      <span class="coldroom"><span class="dot" id="saveDot" aria-hidden="true"></span><span id="saveTxt">جاري التحميل</span></span>
+      <span class="coldroom"><span class="dot off" id="saveDot" aria-hidden="true"></span><span id="saveTxt">في انتظار تسجيل الدخول</span></span>
       <button class="btn" id="addBtn" type="button">+ إضافة صنف</button>
+      <button class="btn ghost sm" id="logoutBtn" type="button" onclick="logoutUser()" hidden>تسجيل الخروج</button>
     </div>
   </header>
 
@@ -173,7 +178,7 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
   <details class="sheet" id="xlBox">
     <summary><span>ملف إكسل</span></summary>
     <div class="sheet-body">
-      <p class="hint">بياناتك محفوظة في الموقع. استورد ملف إكسل لتبدأ منه، أو صدّر نسخة كاملة بنفس تبويبات المخزون والمبيعات والتوريد والعملاء والمدفوعات.</p>
+      <p class="hint">بياناتك محفوظة في السحابة ومربوطة بحسابك. استورد ملف إكسل لتبدأ منه، أو صدّر نسخة كاملة بنفس تبويبات المخزون والمبيعات والتوريد والعملاء والمدفوعات.</p>
       <div class="row">
         <button class="btn" id="exportBtn" type="button">تصدير إلى إكسل</button>
         <button class="btn ghost" id="samplesBtn" type="button" hidden>تحميل أمثلة تجريبية</button>
@@ -333,12 +338,10 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
   }
   function today(){ return new Date().toLocaleDateString("en-CA"); }
   function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-  function css(v){ return String(v).replace(/"/g, '""'); }
 
   var COLS = ["items", "customers", "sales", "supplies", "payments"];
   var data = { items: [], customers: [], sales: [], supplies: [], payments: [] };
-  var db = null, dl = null, persist = false, slow = false;
-  var defin = {};
+  var persist = false, slow = false, cloudReady = false;
   var ui = { tab: "stock", type: "", basket: {}, editId: "", supItem: "", payCust: "", open: "", armed: "" };
   var SAMPLE = {
     items: [
@@ -360,39 +363,49 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
   function say(text, cls){ var m = $("#bar"); m.className = "msg " + (cls || ""); m.textContent = text || ""; }
   function dbErrText(e){
     var c = e && e.code;
-    if (c === "quota_exceeded") return "امتلأت سعة التخزين. احذف حركات قديمة أو صدّر البيانات ثم ابدأ من جديد.";
-    if (c === "invalid_argument") return "لا يمكن الحفظ. غالبًا ليس لديك صلاحية التعديل على هذه الصفحة.";
-    if (c === "resource_exhausted") return "العمليات كثيرة جدًا. انتظر قليلًا ثم أعد المحاولة.";
-    if (c === "revoked") return "تم سحب صلاحية الوصول للبيانات. أعد فتح الصفحة.";
-    if (c === "unavailable") return "تعذر الاتصال بالتخزين الآن. أعد المحاولة بعد قليل.";
-    return "تعذر إتمام العملية. أعد المحاولة.";
+    if (c === "permission-denied") return "ليس لديك صلاحية الحفظ. تأكد من تسجيل الدخول ونشر قواعد Firestore.";
+    if (c === "resource-exhausted") return "العمليات كثيرة جدًا. انتظر قليلًا ثم أعد المحاولة.";
+    if (c === "unavailable") return "تعذر الاتصال بالسحابة الآن. تحقق من الإنترنت وأعد المحاولة.";
+    return "تعذر إتمام العملية: " + (e && e.message ? e.message : "خطأ غير معروف");
   }
+
+  /* ---------- cloud sync bridge ---------- */
+  async function syncToCloud(){
+    if (window.saveStoreToCloud){
+      await window.saveStoreToCloud(data);
+    }
+  }
+
+  window.loadStoreFromCloud = function(cloudData, isLoggedIn){
+    persist = !!isLoggedIn;
+    cloudReady = true;
+    slow = false;
+    COLS.forEach(function(c){
+      data[c] = Array.isArray(cloudData && cloudData[c]) ? cloudData[c] : [];
+    });
+    render();
+  };
 
   /* ---------- storage ---------- */
   async function put(col, obj){
     var id = obj.id || newId(), body = Object.assign({}, obj); delete body.id; if (!body.ts) body.ts = Date.now();
-    if (persist){ await db.collection(col).doc(id).set(body); }
-    else {
-      var a = data[col], o = Object.assign({ id: id }, body), i = a.findIndex(function(x){ return x.id === id; });
-      if (i < 0) a.push(o); else a[i] = o; render();
-    }
+    var a = data[col], o = Object.assign({ id: id }, body), i = a.findIndex(function(x){ return x.id === id; });
+    if (i < 0) a.push(o); else a[i] = o;
+    render();
+    if (persist) await syncToCloud();
     return id;
   }
   async function del(col, id){
-    if (persist){ await db.collection(col).doc(id).delete(); }
-    else { data[col] = data[col].filter(function(x){ return x.id !== id; }); render(); }
-  }
-  async function pool(tasks, limit, onStep){
-    var i = 0, done = 0;
-    async function worker(){ while (i < tasks.length){ var t = tasks[i++]; await t(); done++; if (onStep) onStep(done); } }
-    var n = Math.min(limit, tasks.length), ws = [];
-    for (var k = 0; k < n; k++) ws.push(worker());
-    await Promise.all(ws);
+    data[col] = data[col].filter(function(x){ return x.id !== id; });
+    render();
+    if (persist) await syncToCloud();
   }
   async function wipeAll(onStep){
-    var tasks = [];
-    COLS.forEach(function(c){ data[c].slice().forEach(function(d){ tasks.push(function(){ return del(c, d.id); }); }); });
-    await pool(tasks, 5, onStep);
+    var total = COLS.reduce(function(a, c){ return a + data[c].length; }, 0);
+    COLS.forEach(function(c){ data[c] = []; });
+    if (onStep) onStep(total);
+    render();
+    if (persist) await syncToCloud();
   }
 
   /* ---------- derived numbers ---------- */
@@ -414,7 +427,7 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     return { k: "ok", t: "متوفر" };
   }
   function itemByName(n){ return data.items.filter(function(i){ return i.name === n; })[0]; }
-  function allDefinite(){ return !persist || COLS.every(function(c){ return defin[c]; }); }
+  function allDefinite(){ return cloudReady; }
   function isEmpty(){ return COLS.every(function(c){ return !data[c].length; }); }
 
   /* ---------- rendering: stock ---------- */
@@ -464,7 +477,7 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
   }
   function renderGrid(){
     var grid = $("#grid"); grid.textContent = "";
-    if (!allDefinite()){ grid.appendChild(emptyBox(slow ? "تعذر الوصول إلى البيانات المحفوظة بعد. قد لا تظهر آخر التعديلات." : "جاري تحميل البيانات...")); return; }
+    if (!allDefinite()){ grid.appendChild(emptyBox("جاري تحميل البيانات من السحابة...")); return; }
     var list = visibleItems();
     if (!list.length){
       grid.appendChild(emptyBox(data.items.length ? "لا توجد أصناف تطابق البحث." : "لا توجد أصناف بعد. أضف أول صنف، أو استورد ملف إكسل من قسم «ملف إكسل»، أو جرّب الأمثلة.", !data.items.length && isEmpty()));
@@ -532,18 +545,18 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
       if (rows[k].qty > rows[k].item.stock){ slipMsg("المتاح من " + rows[k].item.name + " هو " + nf.format(rows[k].item.stock) + " كجم فقط. عدّل الكمية.", "bad"); return; }
     }
     var btn = $("#sellBtn"); btn.disabled = true; slipMsg("جاري التسجيل...", "");
-    var done = 0;
     try {
+      var base = Date.now();
       for (var i = 0; i < rows.length; i++){
         var r = rows[i], price = num(r.item.price);
-        await put("sales", { date: today(), customer: cust, item: r.item.name, qty: r.qty, price: price, total: r.qty * price, pay: pay, note: "" });
-        delete ui.basket[r.item.id]; done++;
+        data.sales.push({ id: newId(), date: today(), customer: cust, item: r.item.name, qty: r.qty, price: price, total: r.qty * price, pay: pay, note: "", ts: base + i });
+        delete ui.basket[r.item.id];
       }
-      renderSlip();
+      render();
+      if (persist) await syncToCloud();
       slipMsg("تم تسجيل البيع وخصم الكميات من المخزون" + (pay === "آجل" ? " وإضافته إلى حساب " + cust : "") + ".", persist ? "ok" : "warn");
     } catch (e) {
-      renderSlip();
-      slipMsg((done ? "سُجل " + nf.format(done) + " من " + nf.format(rows.length) + " فقط. الباقي ما زال في القائمة. " : "") + dbErrText(e), "bad");
+      slipMsg(dbErrText(e), "bad");
     } finally { btn.disabled = false; }
   }
   function copyOrder(){
@@ -592,7 +605,7 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     var obj = { name: name, type: $("#f-type").value.trim() || "غير مصنف", origin: $("#f-origin").value.trim(), price: num($("#f-price").value), opening: num($("#f-opening").value), min: num($("#f-min").value) };
     if (edit){ obj.id = edit.id; obj.ts = edit.ts; }
     var btn = $("#addSubmit"); btn.disabled = true; amsg("جاري الحفظ...", "");
-    try { await put("items", obj); hideForms(); say(edit ? "تم حفظ التعديل." : "تمت إضافة الصنف.", persist ? "ok" : "warn"); }
+    try { await put("items", obj); hideForms(); say(edit ? "تم حفظ التعديل في السحابة." : "تمت إضافة الصنف وحفظه.", persist ? "ok" : "warn"); }
     catch (e) { amsg(dbErrText(e), "bad"); }
     finally { btn.disabled = false; }
   }
@@ -721,19 +734,23 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     calc(); renderStats(); renderChips(); renderGrid(); renderSlip(); renderCust(); renderLog();
     $("#samplesBtn").hidden = !(allDefinite() && isEmpty());
     $("#saveDot").className = "dot" + (persist && allDefinite() ? "" : " off");
-    $("#saveTxt").textContent = !persist ? "غير محفوظ (مؤقت)" : allDefinite() ? "محفوظ" : "جاري التحميل";
+    $("#saveTxt").textContent = !persist ? "غير محفوظ (سجّل الدخول)" : allDefinite() ? "محفوظ في السحابة" : "جاري التحميل";
   }
 
   /* ---------- samples ---------- */
   async function loadSamples(){
-    var base = Date.now(), tasks = [], k = 0;
-    SAMPLE.items.forEach(function(r){ tasks.push(function(){ return put("items", { name: r[0], type: r[1], origin: r[2], price: r[3], opening: r[4], min: r[5], ts: base + k++ }); }); });
-    SAMPLE.customers.forEach(function(r){ tasks.push(function(){ return put("customers", { name: r[0], phone: "", note: "", ts: base + k++ }); }); });
-    SAMPLE.sales.forEach(function(r){ tasks.push(function(){ return put("sales", { date: r[0], customer: r[1], item: r[2], qty: r[3], price: r[4], total: r[3] * r[4], pay: r[5], note: "", ts: base + k++ }); }); });
-    SAMPLE.supplies.forEach(function(r){ tasks.push(function(){ return put("supplies", { date: r[0], item: r[1], qty: r[2], cost: r[3], note: "", ts: base + k++ }); }); });
-    SAMPLE.payments.forEach(function(r){ tasks.push(function(){ return put("payments", { date: r[0], customer: r[1], amount: r[2], note: "", ts: base + k++ }); }); });
-    try { say("جاري تحميل الأمثلة...", ""); await pool(tasks, 5); say("تم تحميل أمثلة تجريبية. امسحها من «ملف إكسل» ثم «حذف كل البيانات» عندما تبدأ ببياناتك.", "warn"); }
-    catch (e) { say(dbErrText(e), "bad"); }
+    var base = Date.now(), k = 0;
+    SAMPLE.items.forEach(function(r){ data.items.push({ id: newId(), name: r[0], type: r[1], origin: r[2], price: r[3], opening: r[4], min: r[5], ts: base + k++ }); });
+    SAMPLE.customers.forEach(function(r){ data.customers.push({ id: newId(), name: r[0], phone: "", note: "", ts: base + k++ }); });
+    SAMPLE.sales.forEach(function(r){ data.sales.push({ id: newId(), date: r[0], customer: r[1], item: r[2], qty: r[3], price: r[4], total: r[3] * r[4], pay: r[5], note: "", ts: base + k++ }); });
+    SAMPLE.supplies.forEach(function(r){ data.supplies.push({ id: newId(), date: r[0], item: r[1], qty: r[2], cost: r[3], note: "", ts: base + k++ }); });
+    SAMPLE.payments.forEach(function(r){ data.payments.push({ id: newId(), date: r[0], customer: r[1], amount: r[2], note: "", ts: base + k++ }); });
+    try {
+      say("جاري تحميل وحفظ الأمثلة...", "");
+      render();
+      if (persist) await syncToCloud();
+      say("تم تحميل أمثلة تجريبية وحفظها. امسحها من «ملف إكسل» ثم «حذف كل البيانات» عندما تبدأ ببياناتك.", "warn");
+    } catch (e) { say(dbErrText(e), "bad"); }
   }
 
   /* ---------- Excel ---------- */
@@ -767,48 +784,47 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     var base = Date.now(), k = 0, seen = {}, items = [], customers = [], sales = [], supplies = [], payments = [], priceOf = {};
     sheetRows(wsI, 6).forEach(function(r){
       var n = str(r[0]); if (!n || seen[n]) return; seen[n] = 1; priceOf[n] = num(r[3]);
-      items.push({ name: n, type: str(r[1]) || "غير مصنف", origin: str(r[2]), price: num(r[3]), opening: num(r[4]), min: num(r[5]), ts: base + k++ });
+      items.push({ id: newId(), name: n, type: str(r[1]) || "غير مصنف", origin: str(r[2]), price: num(r[3]), opening: num(r[4]), min: num(r[5]), ts: base + k++ });
     });
     var cs = {};
-    sheetRows(wb.getWorksheet("العملاء"), 3).forEach(function(r){ var n = str(r[0]); if (!n || cs[n]) return; cs[n] = 1; customers.push({ name: n, phone: str(r[1]), note: str(r[2]), ts: base + k++ }); });
+    sheetRows(wb.getWorksheet("العملاء"), 3).forEach(function(r){ var n = str(r[0]); if (!n || cs[n]) return; cs[n] = 1; customers.push({ id: newId(), name: n, phone: str(r[1]), note: str(r[2]), ts: base + k++ }); });
     sheetRows(wb.getWorksheet("المبيعات"), 8).forEach(function(r){
       var it = str(r[2]), q = num(r[3]); if (!it || !(q > 0)) return;
       var price = typeof r[4] === "number" ? r[4] : (priceOf[it] || 0);
-      sales.push({ date: dateStr(r[0]), customer: str(r[1]), item: it, qty: q, price: price, total: q * price, pay: str(r[6]) === "آجل" ? "آجل" : "نقدي", note: str(r[7]), ts: base + k++ });
+      sales.push({ id: newId(), date: dateStr(r[0]), customer: str(r[1]), item: it, qty: q, price: price, total: q * price, pay: str(r[6]) === "آجل" ? "آجل" : "نقدي", note: str(r[7]), ts: base + k++ });
     });
     sheetRows(wb.getWorksheet("التوريد"), 5).forEach(function(r){
       var it = str(r[1]), q = num(r[2]); if (!it || !(q > 0)) return;
-      supplies.push({ date: dateStr(r[0]), item: it, qty: q, cost: num(r[3]), note: str(r[4]), ts: base + k++ });
+      supplies.push({ id: newId(), date: dateStr(r[0]), item: it, qty: q, cost: num(r[3]), note: str(r[4]), ts: base + k++ });
     });
     sheetRows(wb.getWorksheet("المدفوعات"), 4).forEach(function(r){
       var c = str(r[1]), a = num(r[2]); if (!c || !(a > 0)) return;
-      payments.push({ date: dateStr(r[0]), customer: c, amount: a, note: str(r[3]), ts: base + k++ });
+      payments.push({ id: newId(), date: dateStr(r[0]), customer: c, amount: a, note: str(r[3]), ts: base + k++ });
     });
-    var all = items.length + customers.length + sales.length + supplies.length + payments.length, step = 0;
-    function prog(){ xmsg("جاري الاستيراد... " + nf.format(Math.min(++step, all)) + " من " + nf.format(all), ""); }
     try {
-      xmsg("جاري حذف البيانات الحالية...", ""); await wipeAll();
-      var tasks = [];
-      function addAll(col, arr){ arr.forEach(function(o){ tasks.push(function(){ return put(col, o); }); }); }
-      addAll("items", items); addAll("customers", customers); addAll("sales", sales); addAll("supplies", supplies); addAll("payments", payments);
-      await pool(tasks, 5, prog);
+      xmsg("جاري الاستيراد والحفظ...", "");
+      data.items = items; data.customers = customers; data.sales = sales; data.supplies = supplies; data.payments = payments;
+      render();
+      if (persist) await syncToCloud();
       xmsg("تم الاستيراد: " + nf.format(items.length) + " صنف، " + nf.format(customers.length) + " عميل، " + nf.format(sales.length) + " بيع، " + nf.format(supplies.length) + " توريد، " + nf.format(payments.length) + " دفعة.", "ok");
-    } catch (e) { xmsg(dbErrText(e) + " قد يكون الاستيراد توقف في المنتصف. أعد المحاولة بنفس الملف.", "bad"); }
+    } catch (e) { xmsg(dbErrText(e), "bad"); }
   }
 
   async function exportXlsx(){
     if (!window.ExcelJS){ xmsg("مكتبة إكسل لم تُحمّل. تأكد من الاتصال بالإنترنت وأعد فتح الصفحة.", "bad"); return; }
-    if (!dl){ xmsg("التصدير يعمل فقط عند فتح الصفحة داخل Claude.", "warn"); return; }
-    if (!allDefinite()){ xmsg("البيانات ما زالت تُحمّل. انتظر لحظات ثم أعد المحاولة.", "warn"); return; }
     var btn = $("#exportBtn"); btn.disabled = true; xmsg("جاري تجهيز الملف...", "");
     try {
       calc();
       var buf = await buildWorkbook();
-      var res = await dl.save({ filename: "مخزن-الجبن.xlsx", data: new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }) });
-      xmsg(res && res.status === "saved" ? "تم حفظ الملف." : "تم تجهيز الملف.", "ok");
+      var blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "مخزن-الجبن.xlsx";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      xmsg("تم تنزيل ملف الإكسل.", "ok");
     } catch (e) {
-      var c = e && e.code;
-      xmsg(c === "declined" ? "لم يُحفظ الملف لأنك ألغيت الطلب." : c === "host_unavailable" ? "هذا التطبيق لا يحفظ الملفات. افتح الصفحة من المتصفح أو من الكمبيوتر." : "تعذر حفظ الملف. أعد المحاولة.", c === "declined" ? "warn" : "bad");
+      xmsg("تعذر تصدير الملف. أعد المحاولة.", "bad");
     } finally { btn.disabled = false; }
   }
 
@@ -856,7 +872,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     }
     var QS = "'المخزون'", QM = "'المبيعات'", QT = "'التوريد'", QC = "'العملاء'", QP = "'المدفوعات'";
 
-    /* المخزون */
     head(wsS, ["الصنف","النوع","بلد المنشأ","سعر الكيلو (ج.م)","رصيد افتتاحي (كجم)","الحد الأدنى (كجم)","وارد (كجم)","مباع (كجم)","المخزون الحالي (كجم)","الحالة","قيمة المخزون (ج.م)"], [24,14,14,16,16,16,13,13,18,12,18]);
     var kgTotal = 0, valTotal = 0, lowN = 0;
     for (var r = 2; r <= LS; r++){
@@ -878,7 +893,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
       { type: "expression", formulae: ['$J2="منخفض"'], style: { font: { color: { argb: "FFB8650E" }, bold: true } } },
       { type: "expression", formulae: ['$J2="متوفر"'], style: { font: { color: { argb: "FF2B7A50" }, bold: true } } }] });
 
-    /* المبيعات */
     head(wsM, ["التاريخ","العميل","الصنف","الكمية (كجم)","سعر الكيلو (ج.م)","الإجمالي (ج.م)","طريقة الدفع","ملاحظات"], [14,22,24,14,16,16,14,26]);
     for (var m = 2; m <= LL; m++){
       var s = sales[m - 2];
@@ -891,7 +905,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     listDV(wsM, 2, LL, 2, QC + "!$A$2:$A$" + LC); listDV(wsM, 2, LL, 3, QS + "!$A$2:$A$" + LS); listDV(wsM, 2, LL, 7, '"نقدي,آجل"'); posDV(wsM, LL, 4);
     wsM.autoFilter = "A1:H" + LL;
 
-    /* التوريد */
     head(wsT, ["التاريخ","الصنف","الكمية الواردة (كجم)","سعر الشراء للكيلو (ج.م)","ملاحظات"], [14,24,20,22,28]);
     for (var t = 2; t <= LL; t++){
       var u = sups[t - 2];
@@ -899,7 +912,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     }
     listDV(wsT, 2, LL, 2, QS + "!$A$2:$A$" + LS); posDV(wsT, LL, 3); wsT.autoFilter = "A1:E" + LL;
 
-    /* العملاء */
     head(wsC, ["اسم العميل","الهاتف","ملاحظات","إجمالي البيع الآجل (ج.م)","إجمالي المدفوع (ج.م)","الرصيد (ج.م)","الحالة"], [26,16,24,22,20,16,12]);
     var dueTotal = 0;
     for (var c = 2; c <= LC; c++){
@@ -916,7 +928,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
       { type: "expression", formulae: ['$G2="عليه"'], style: { font: { color: { argb: "FFB3372E" }, bold: true } } },
       { type: "expression", formulae: ['$G2="له"'], style: { font: { color: { argb: "FF2B7A50" }, bold: true } } }] });
 
-    /* المدفوعات */
     head(wsP, ["التاريخ","العميل","المبلغ (ج.م)","ملاحظات"], [14,24,16,28]);
     for (var p = 2; p <= LL; p++){
       var y = pays[p - 2];
@@ -924,7 +935,6 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
     }
     listDV(wsP, 2, LL, 2, QC + "!$A$2:$A$" + LC); posDV(wsP, LL, 3); wsP.autoFilter = "A1:D" + LL;
 
-    /* تعليمات */
     wsH.views = [{ rightToLeft: true }]; wsH.getColumn(1).width = 110;
     [["مخزن الجبن: طريقة الاستخدام", 1], ["الخانات المكتوبة بالأزرق هي اللي بتكتبها بنفسك. الخانات الرمادية معادلات، لا تكتب فوقها.", 0], ["", 0],
      ["خصم المخزون تلقائي:", 1], ["1. سجّل كل بيع في تبويب «المبيعات» (التاريخ، العميل، الصنف، الكمية، طريقة الدفع). المخزون في تبويب «المخزون» بينقص لوحده.", 0],
@@ -964,43 +974,27 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
       try { await importXlsx(f); } finally { ib.disabled = !$("#xlFile").files.length; }
     });
     armBtn("wipe", $("#wipeBtn"), "حذف كل البيانات", "اضغط مرة أخرى للحذف النهائي", async function(){
-      var n = 0, total = COLS.reduce(function(a, c){ return a + data[c].length; }, 0);
-      try { await wipeAll(function(){ n++; xmsg("جاري الحذف... " + nf.format(n) + " من " + nf.format(total), ""); }); xmsg("تم حذف كل البيانات.", "ok"); } catch (e) { xmsg(dbErrText(e), "bad"); }
+      var total = COLS.reduce(function(a, c){ return a + data[c].length; }, 0);
+      try { await wipeAll(function(n){ xmsg("جاري الحذف... " + nf.format(n) + " من " + nf.format(total), ""); }); xmsg("تم حذف كل البيانات.", "ok"); } catch (e) { xmsg(dbErrText(e), "bad"); }
     });
   }
-async function start(){
-    bind(); setTab("stock"); render();
-    try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
-    try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { dl = null; }
-    if (!db){ persist = false; render(); return; }
-    persist = true; render();
- 
-    var t = setTimeout(function(){ if (!allDefinite()){ slow = true; say("تعذر الوصول إلى البيانات المحفوظة بعد. قد لا تظهر آخر التعديلات.", "warn"); render(); } }, 10000);
-    COLS.forEach(function(col){
-      db.collection(col).onSnapshot(function(snap){
-        data[col] = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); });
-        if (!snap.metadata.fromCache) defin[col] = true;
-        if (allDefinite()){ clearTimeout(t); if (slow){ slow = false; say("", ""); } }
-        render();
-      }, function(e){ say(dbErrText(e), "bad"); });
-    });
-  }
-  start();
+  bind(); setTab("stock"); render();
 })();
 </script>
-  <script type="module">
+
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-  // 1. ضع مفاتيح مشروعك التي نسختها هنا
   const firebaseConfig = {
-    apiKey: "ضع_المفتاح_هنا",
+    apiKey: "AIzaSyAdqfVMIDiW0c4VGX0eXXHBirgK0wplwIg",
     authDomain: "cheese-store-d1eb5.firebaseapp.com",
     projectId: "cheese-store-d1eb5",
-    storageBucket: "cheese-store-d1eb5.appspot.com",
-    messagingSenderId: "ضع_الرقم_هنا",
-    appId: "ضع_المعرف_هنا"
+    storageBucket: "cheese-store-d1eb5.firebasestorage.app",
+    messagingSenderId: "392135664896",
+    appId: "1:392135664896:web:29f941902db110e069ffe5",
+    measurementId: "G-5R2FRYDNSL"
   };
 
   const app = initializeApp(firebaseConfig);
@@ -1008,54 +1002,63 @@ async function start(){
   const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
 
-  // 2. دالة تسجيل الدخول (اربطها بزر الدخول في موقعك)
   window.loginWithGoogle = async function () {
+    const btn = document.getElementById("googleLoginBtn");
+    if (btn) btn.disabled = true;
     try {
       await signInWithPopup(auth, provider);
-      alert("تم تسجيل الدخول بنجاح!");
     } catch (error) {
-      alert("خطأ: " + error.message);
+      alert("تعذر تسجيل الدخول: " + error.code + "\n" + error.message);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   };
 
-  // 3. دالة لحفظ أي بيانات في السحابة (استدعها كلما أضاف المستخدم شيئاً)
-  window.saveUserData = async function (data) {
+  window.logoutUser = async function () {
+    await signOut(auth);
+  };
+
+  window.saveStoreToCloud = async function (storeData) {
     const user = auth.currentUser;
-    if (!user) return; // لا يحفظ في السحابة إذا لم يسجل الدخول
-    await setDoc(doc(db, "users", user.uid), data, { merge: true });
+    if (!user) return;
+    await setDoc(doc(db, "users", user.uid), {
+      email: user.email,
+      name: user.displayName,
+      updatedAt: new Date().toISOString(),
+      store: storeData
+    }, { merge: true });
   };
 
-  // 4. يعمل تلقائياً عند فتح الموقع: يتأكد من الحساب ويجلب البيانات المحفوظة
   onAuthStateChanged(auth, async (user) => {
-  const loginOverlay = document.getElementById("loginOverlay");
+    const loginOverlay = document.getElementById("loginOverlay");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userBadge = document.getElementById("userBadge");
 
-  if (user) {
-    // 1. المستخدم مسجل دخول: نخفي شاشة التسجيل فوراً ليظهر الموقع
-    if (loginOverlay) loginOverlay.style.display = "none";
+    if (user) {
+      if (loginOverlay) loginOverlay.style.display = "none";
+      if (logoutBtn) logoutBtn.hidden = false;
+      if (userBadge) userBadge.textContent = "· " + (user.displayName || user.email);
 
-    // 2. نجلب بياناته المحفوظة من Firestore
-    const snap = await getDoc(doc(db, "users", user.uid));
-    if (snap.exists()) {
-      const myData = snap.data();
-      console.log("البيانات المسترجعة من السحابة:", myData);
-      // هنا تضع كود تحديث عناصر موقعك بالبيانات المسترجعة
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().store) {
+          window.loadStoreFromCloud(snap.data().store, true);
+        } else {
+          const emptyStore = { items: [], customers: [], sales: [], supplies: [], payments: [] };
+          window.loadStoreFromCloud(emptyStore, true);
+          await window.saveStoreToCloud(emptyStore);
+        }
+      } catch (e) {
+        console.error(e);
+        window.loadStoreFromCloud({ items: [], customers: [], sales: [], supplies: [], payments: [] }, true);
+      }
     } else {
-      await saveUserData({ email: user.email, name: user.displayName });
+      if (loginOverlay) loginOverlay.style.display = "flex";
+      if (logoutBtn) logoutBtn.hidden = true;
+      if (userBadge) userBadge.textContent = "";
+      window.loadStoreFromCloud({ items: [], customers: [], sales: [], supplies: [], payments: [] }, false);
     }
-  } else {
-    // 3. المستخدم غير مسجل دخول: نظهر شاشة التسجيل لتغطي الموقع
-    if (loginOverlay) loginOverlay.style.display = "flex";
-  }
-});
-    const firebaseConfig = {
-  apiKey: "AIzaSyAdqfVMIDiWOc4VGX0eXXHBirgK0wplwIg",
-  authDomain: "cheese-store-d1eb5.firebaseapp.com",
-  projectId: "cheese-store-d1eb5",
-  storageBucket: "cheese-store-d1eb5.firebasestorage.app",
-  messagingSenderId: "392135664896",
-  appId: "1:392135664896:web:29f941902db110e069ffe5",
-  measurementId: "G-5R2FRYDNSL"
-};
+  });
 </script>
 
 </body>
