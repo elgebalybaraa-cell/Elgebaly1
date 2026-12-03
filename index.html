@@ -1,5 +1,13 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>مخزن الجبن</title>
+<!-- شاشة تسجيل الدخول التي تظهر أول ما تفتح الموقع -->
+<div id="loginOverlay" style="position: fixed; inset: 0; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; font-family: sans-serif; text-align: center; padding: 20px;">
+  <h2 style="margin-bottom: 10px;">مرحباً بك في Cheese Store</h2>
+  <p style="color: #94a3b8; margin-bottom: 25px;">سجّل الدخول بحساب Google لحفظ بياناتك ومزامنتها على أي جهاز</p>
+  <button onclick="loginWithGoogle()" style="background: #ffffff; color: #1e293b; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+    <span>تسجيل الدخول بحساب Google</span>
+  </button>
+</div>
+  <title>مخزن الجبن</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap">
 <style>
@@ -1019,15 +1027,26 @@ async function start(){
 
   // 4. يعمل تلقائياً عند فتح الموقع: يتأكد من الحساب ويجلب البيانات المحفوظة
   onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      const snap = await getDoc(doc(db, "users", user.uid));
-      if (snap.exists()) {
-        const myData = snap.data();
-        console.log("البيانات المسترجعة من السحابة:", myData);
-        // هنا نضع كود تحديث الشاشة بالبيانات المسترجعة
-      }
+  const loginOverlay = document.getElementById("loginOverlay");
+
+  if (user) {
+    // 1. المستخدم مسجل دخول: نخفي شاشة التسجيل فوراً ليظهر الموقع
+    if (loginOverlay) loginOverlay.style.display = "none";
+
+    // 2. نجلب بياناته المحفوظة من Firestore
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists()) {
+      const myData = snap.data();
+      console.log("البيانات المسترجعة من السحابة:", myData);
+      // هنا تضع كود تحديث عناصر موقعك بالبيانات المسترجعة
+    } else {
+      await saveUserData({ email: user.email, name: user.displayName });
     }
-  });
+  } else {
+    // 3. المستخدم غير مسجل دخول: نظهر شاشة التسجيل لتغطي الموقع
+    if (loginOverlay) loginOverlay.style.display = "flex";
+  }
+});
     const firebaseConfig = {
   apiKey: "AIzaSyAdqfVMIDiWOc4VGX0eXXHBirgK0wplwIg",
   authDomain: "cheese-store-d1eb5.firebaseapp.com",
@@ -1039,4 +1058,5 @@ async function start(){
 };
 </script>
 
-</body></html>
+</body>
+</html>
