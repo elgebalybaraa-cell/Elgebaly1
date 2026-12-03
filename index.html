@@ -960,7 +960,12 @@ aside.slip{background:var(--surface); border:1px solid var(--line); border-radiu
       try { await wipeAll(function(){ n++; xmsg("جاري الحذف... " + nf.format(n) + " من " + nf.format(total), ""); }); xmsg("تم حذف كل البيانات.", "ok"); } catch (e) { xmsg(dbErrText(e), "bad"); }
     });
   }
-
+async function start(){
+    bind(); setTab("stock"); render();
+    try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { dl = null; }
+    if (!db){ persist = false; render(); return; }
+    persist = true; render();
  
     var t = setTimeout(function(){ if (!allDefinite()){ slow = true; say("تعذر الوصول إلى البيانات المحفوظة بعد. قد لا تظهر آخر التعديلات.", "warn"); render(); } }, 10000);
     COLS.forEach(function(col){
